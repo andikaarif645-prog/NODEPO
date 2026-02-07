@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Tabel Gaya Excel</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      padding: 10px;
+    }
+
+    table {
+      border-collapse: collapse;
+      margin: auto;
+      background: #fff;
+      font-size: 12px;
+    }
+
+    th, td {
+      border: 1px solid #ccc;
+      width: 110px;
+      height: 24px;
+      padding: 2px 6px;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #eee;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    td {
+      cursor: text;
+    }
+
+    td:focus {
+      outline: 1px solid #4caf50;
+    }
+
+    /* kolom TOTAL */
+    td.total {
+      background: #fafafa;
+      font-weight: bold;
+      text-align: center;
+      cursor: default;
+    }
+
+    button {
+      margin: 8px auto;
+      display: block;
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<button onclick="resetData()">Reset Data</button>
+
+<table id="excel">
+  <tr>
+    <th></th>
+    <th>GB APRIL</th>
+    <th>GB WINGOTRADE</th>
+    <th>DDHB</th>
+    <th>DDHB VIP</th>
+    <th>PINBALGO</th>
+    <th>TOTAL</th>
+  </tr>
+</table>
+
+<script>
+  const tabel = document.getElementById("excel");
+  const JUMLAH_BARIS = 20;
+  const JUMLAH_KOLOM_DATA = 5; // tanpa TOTAL
+  const STORAGE_KEY = "data_excel";
+
+  // BUAT BARIS
+  for (let i = 1; i <= JUMLAH_BARIS; i++) {
+    const row = tabel.insertRow();
+    let html = `<th>${i}</th>`;
+    for (let j = 0; j < JUMLAH_KOLOM_DATA; j++) {
+      html += `<td contenteditable="true"></td>`;
+    }
+    html += `<td class="total">0</td>`;
+    row.innerHTML = html;
+  }
+
+  // LOAD DATA
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+  saved.forEach((row, i) => {
+    row.forEach((cell, j) => {
+      tabel.rows[i + 1].cells[j + 1].innerText = cell;
+    });
+    hitungTotal(i + 1);
+  });
+
+  // AUTO SAVE + HITUNG TOTAL
+  tabel.addEventListener("input", (e) => {
+    if (e.target.classList.contains("total")) return;
+    const rowIndex = e.target.parentElement.rowIndex;
+    hitungTotal(rowIndex);
+    saveData();
+  });
+
+  function hitungTotal(rowIndex) {
+    let total = 0;
+    for (let j = 1; j <= JUMLAH_KOLOM_DATA; j++) {
+      const nilai = parseFloat(tabel.rows[rowIndex].cells[j].innerText);
+      if (!isNaN(nilai)) total += nilai;
+    }
+    tabel.rows[rowIndex].cells[JUMLAH_KOLOM_DATA + 1].innerText = total;
+  }
+
+  function saveData() {
+    const data = [];
+    for (let i = 1; i <= JUMLAH_BARIS; i++) {
+      const row = [];
+      for (let j = 1; j <= JUMLAH_KOLOM_DATA; j++) {
+        row.push(tabel.rows[i].cells[j].innerText);
+      }
+      data.push(row);
+    }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+
+  function resetData() {
+    if (confirm("Yakin hapus semua data?")) {
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    }
+  }
+</script>
+
+</body>
+</html>
